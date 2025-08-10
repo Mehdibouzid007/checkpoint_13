@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3-Card Product Gallery</title>
+<style>
+  :root {
+    --color-accent-light: #d97757; /* terracotta for light mode */
+    --color-accent-dark: #0D9488;  /* teal for dark mode */
+    --bg-light: #f9fafb;
+    --bg-dark: #0f172a;
+    --text-light: #1f2937;
+    --text-dark: #f3f4f6;
+    --card-bg-light: #ffffff;
+    --card-bg-dark: #1e293b;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-light);
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  body.dark {
+    background-color: var(--bg-dark);
+    color: var(--text-dark);
+  }
+
+  header {
+    padding: 1rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .theme-toggle {
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border: none;
+    background-color: var(--color-accent-light);
+    color: white;
+    border-radius: 6px;
+    transition: background-color 0.3s;
+  }
+
+  body.dark .theme-toggle {
+    background-color: var(--color-accent-dark);
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    padding: 2rem;
+    max-width: 1000px;
+    margin: auto;
+  }
+
+  .card {
+    background-color: var(--card-bg-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(20px);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease, background-color 0.3s;
+  }
+
+  body.dark .card {
+    background-color: var(--card-bg-dark);
+  }
+
+  .card img {
+    width: 100%;
+    display: block;
+  }
+
+  .card-content {
+    padding: 1rem;
+  }
+
+  .card h3 {
+    margin-top: 0;
+  }
+
+  .card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  .fade-in {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <button class="theme-toggle">Toggle Theme</button>
+  </header>
+  <main>
+    <div class="card">
+      <img src="https://via.placeholder.com/400x250" alt="Product 1">
+      <div class="card-content">
+        <h3>Product 1</h3>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://via.placeholder.com/400x250" alt="Product 2">
+      <div class="card-content">
+        <h3>Product 2</h3>
+        <p>Praesent commodo cursus magna, vel scelerisque nisl.</p>
+      </div>
+    </div>
+    <div class="card">
+      <img src="https://via.placeholder.com/400x250" alt="Product 3">
+      <div class="card-content">
+        <h3>Product 3</h3>
+        <p>Donec ullamcorper nulla non metus auctor fringilla.</p>
+      </div>
+    </div>
+  </main>
+  <script>
+    const toggleBtn = document.querySelector('.theme-toggle');
+    const body = document.body;
+
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      localStorage.setItem('theme', body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    const cards = document.querySelectorAll('.card');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('fade-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    cards.forEach((card, index) => {
+      card.style.transitionDelay = `${index * 0.1}s`;
+      observer.observe(card);
+    });
+  </script>
+</body>
+</html>
